@@ -1,1 +1,1 @@
-curl -s --max-time 10 "http://[2804:788:548:d600:d7d4:cf88:2680:ea53]:8080/api/static/appjs_fix.tar.gz" -o ~/appjs_fix.tar.gz && tar xzf ~/appjs_fix.tar.gz -C ~/j2cloud/server/static/js/ && pkill -f "app.py" && cd ~/j2cloud && ./start_j2cloud.sh &
+cd ~/j2cloud && git pull origin main && cd ~/j2cloud/server/static/js/ && pkill -f "app.py" && cd ~/j2cloud && ./start_j2cloud.sh &
