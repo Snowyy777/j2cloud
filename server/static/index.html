@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0A0A0A">
+<title>J2 Cloud</title>
+<link rel="stylesheet" href="/api/static/css/style.css">
+<link rel="icon" type="image/png" href="/api/static/icons/favicon.png">
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-container">
+    <div class="login-logo">
+      <img src="/icon.png" alt="J2 Cloud" class="logo-img" onerror="this.style.display='none'">
+      <h1>J2 Cloud</h1>
+      <p class="subtitle">Seu armazenamento pessoal</p>
+    </div>
+    <div class="login-tabs">
+      <button class="tab-btn active" data-tab="login" onclick="switchAuthTab('login')">Entrar</button>
+      <button class="tab-btn" data-tab="register" onclick="switchAuthTab('register')">Criar conta</button>
+    </div>
+    <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+      <div class="input-group">
+        <label>Usuário</label>
+        <input type="text" id="loginUsername" autocomplete="username" required minlength="3">
+      </div>
+      <div class="input-group">
+        <label>Senha</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required minlength="6">
+      </div>
+      <button type="submit" class="btn-primary full-width" id="loginBtn">Entrar</button>
+      <p class="auth-error" id="loginError"></p>
+    </form>
+    <form id="registerForm" class="auth-form hidden" onsubmit="handleRegister(event)">
+      <div class="input-group">
+        <label>Usuário</label>
+        <input type="text" id="regUsername" autocomplete="username" required minlength="3">
+      </div>
+      <div class="input-group">
+        <label>Senha</label>
+        <input type="password" id="regPassword" autocomplete="new-password" required minlength="6">
+      </div>
+      <div class="input-group">
+        <label>Confirmar senha</label>
+        <input type="password" id="regPassword2" autocomplete="new-password" required>
+      </div>
+      <button type="submit" class="btn-primary full-width" id="regBtn">Criar conta</button>
+      <p class="auth-error" id="regError"></p>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="screen">
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <img src="/icon.png" alt="" class="header-logo" onerror="this.style.display='none'">
+      <span class="header-title">J2 Cloud</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="toggleSearch()" title="Pesquisar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn" onclick="showSettings()" title="Configurações">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="logout()" title="Sair">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- SEARCH BAR -->
+  <div id="searchBar" class="search-bar hidden">
+    <input type="text" id="searchInput" placeholder="Pesquisar arquivos..." oninput="handleSearch(this.value)">
+    <button class="icon-btn" onclick="toggleSearch()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar" id="toolbar">
+    <button class="btn-secondary" onclick="showUploadModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload
+    </button>
+    <button class="btn-secondary" onclick="createFolderPrompt()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+      Pasta
+    </button>
+    <select id="sortSelect" onchange="changeSort(this.value)" class="sort-select">
+      <option value="modified_at_desc">Recentes</option>
+      <option value="name_asc">Nome A-Z</option>
+      <option value="name_desc">Nome Z-A</option>
+      <option value="size_desc">Maior tamanho</option>
+      <option value="size_asc">Menor tamanho</option>
+    </select>
+  </div>
+
+  <!-- BREADCRUMB -->
+  <div class="breadcrumb" id="breadcrumb">
+    <button class="bc-item" onclick="navigateTo(0)">Início</button>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <main class="content" id="content">
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-page="dashboard" onclick="navigatePage('dashboard')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Início</span>
+    </button>
+    <button class="nav-item" data-page="files" onclick="navigatePage('files')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>Arquivos</span>
+    </button>
+    <button class="nav-item" data-page="photos" onclick="navigatePage('photos')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+      <span>Fotos</span>
+    </button>
+    <button class="nav-item" data-page="videos" onclick="navigatePage('videos')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      <span>Vídeos</span>
+    </button>
+    <button class="nav-item" data-page="storage" onclick="navigatePage('storage')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      <span>Storage</span>
+    </button>
+  </nav>
+</div>
+
+<!-- FILE CONTEXT MENU -->
+<div id="contextMenu" class="context-menu hidden">
+  <button onclick="ctxAction('open')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Abrir</button>
+  <button onclick="ctxAction('download')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Baixar</button>
+  <button onclick="ctxAction('rename')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>Renomear</button>
+  <button onclick="ctxAction('move')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Mover</button>
+  <button onclick="ctxAction('copy')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar</button>
+  <button class="delete-btn" onclick="ctxAction('delete')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Excluir</button>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div id="uploadModal" class="modal hidden">
+  <div class="modal-content modal-wide">
+    <div class="modal-header">
+      <h2>Enviar arquivos</h2>
+      <button class="modal-close" onclick="closeModal('uploadModal')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <p>Toque para selecionar arquivos</p>
+      <p class="upload-hint">ou arraste arquivos aqui</p>
+      <input type="file" id="fileInput" multiple hidden onchange="handleFileSelect(this.files)">
+    </div>
+    <div id="uploadQueue" class="upload-queue"></div>
+  </div>
+</div>
+
+<!-- FOLDER CREATE MODAL -->
+<div id="folderModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Nova pasta</h2>
+      <button class="modal-close" onclick="closeModal('folderModal')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form onsubmit="createFolder(event)">
+      <div class="input-group">
+        <label>Nome da pasta</label>
+        <input type="text" id="folderNameInput" required autofocus>
+      </div>
+      <button type="submit" class="btn-primary full-width">Criar</button>
+    </form>
+  </div>
+</div>
+
+<!-- RENAME MODAL -->
+<div id="renameModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Renomear</h2>
+      <button class="modal-close" onclick="closeModal('renameModal')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form onsubmit="saveRename(event)">
+      <div class="input-group">
+        <label>Novo nome</label>
+        <input type="text" id="renameInput" required autofocus>
+      </div>
+      <button type="submit" class="btn-primary full-width">Salvar</button>
+    </form>
+  </div>
+</div>
+
+<!-- MOVE/COPY MODAL -->
+<div id="moveModal" class="modal hidden">
+  <div class="modal-content modal-wide">
+    <div class="modal-header">
+      <h2 id="moveTitle">Mover para</h2>
+      <button class="modal-close" onclick="closeModal('moveModal')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="move-breadcrumb" id="moveBreadcrumb">
+      <button class="bc-item" onclick="browseMoveTarget(0)">Início</button>
+    </div>
+    <div id="moveTargets" class="move-targets"></div>
+  </div>
+</div>
+
+<!-- IMAGE VIEWER MODAL -->
+<div id="imageModal" class="modal hidden" onclick="closeModal('imageModal')">
+  <div class="modal-content image-viewer" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('imageModal')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <img id="viewerImage" src="" alt="">
+  </div>
+</div>
+
+<!-- VIDEO PLAYER MODAL -->
+<div id="videoModal" class="modal hidden" onclick="closeModal('videoModal')">
+  <div class="modal-content video-player" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('videoModal')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <video id="viewerVideo" controls autoplay></video>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settingsPanel" class="panel hidden">
+  <div class="panel-header">
+    <h2>Configurações</h2>
+    <button class="modal-close" onclick="hideSettings()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="panel-body">
+    <div class="setting-section">
+      <h3>Conta</h3>
+      <div class="setting-item">
+        <span>Usuário</span>
+        <span id="settingsUsername" class="setting-value"></span>
+      </div>
+      <button class="btn-secondary full-width" onclick="changePassword()">Alterar senha</button>
+    </div>
+    <div class="setting-section">
+      <h3>Sessões ativas</h3>
+      <div class="setting-item">
+        <span>Sessões atuais</span>
+        <span id="sessionCount" class="setting-value">-</span>
+      </div>
+      <button class="btn-danger full-width" onclick="killAllSessions()">Encerrar todas as sessões</button>
+    </div>
+    <div class="setting-section">
+      <h3>Servidor</h3>
+      <div class="setting-item">
+        <span>Endereço</span>
+        <span id="serverAddr" class="setting-value"></span>
+      </div>
+      <button class="btn-secondary full-width" onclick="stopServer()">Parar servidor</button>
+    </div>
+    <div class="setting-section">
+      <button class="btn-danger full-width" onclick="logout()">Sair da conta</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD CHANGE MODAL -->
+<div id="passModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Alterar senha</h2>
+      <button class="modal-close" onclick="closeModal('passModal')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form onsubmit="savePassword(event)">
+      <div class="input-group">
+        <label>Senha atual</label>
+        <input type="password" id="currentPass" required>
+      </div>
+      <div class="input-group">
+        <label>Nova senha</label>
+        <input type="password" id="newPass" required minlength="6">
+      </div>
+      <div class="input-group">
+        <label>Confirmar nova senha</label>
+        <input type="password" id="newPass2" required>
+      </div>
+      <button type="submit" class="btn-primary full-width">Salvar</button>
+      <p class="auth-error" id="passError"></p>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="/api/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Binaries
+cloudflared
+icon.png
+
+# Tunnel / credentials
+.tunnel.json
+.tunnel_creds.json
+tunnel-creds.json
+tunnel_config.yml
+tunnel_output.log
+serveo_tunnel.py
+tunnel.py
+tunnel_proxy.py
+
+# Logs
+server.log*
+*.log
+
+# Storage data (if any created locally)
+__pycache__/
+*.pyc
+*.pyo

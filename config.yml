@@ -1,0 +1,9 @@
+tunnel: 3b16d752-420b-440e-86eb-24bd8eaffc50
+credentials-file: ./tunnel-creds.json
+url: http://localhost:8080
+no-autoupdate: true
+no-prechecks: true
+loglevel: error
+dns-resolver-addrs:
+  - 1.1.1.1:53
+  - 8.8.8.8:53
